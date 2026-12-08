@@ -1,0 +1,142 @@
+@model IEnumerable<StockMonitoring.Models.StockMonitoringViewModel>
+@{ 
+    ViewData["Title"] = "Stock Monitoring"; 
+    var locations = ViewData["Locations"] as List<string>;
+    var currentLocation = ViewData["CurrentLocation"] as string;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-light m-0">Stock Monitoring</h2>
+            <small class="text-muted">Week @ViewData["CurrentWeek"], @ViewData["CurrentYear"]</small>
+            <div id="loadTimeLabel" class="text-secondary small mt-1"></div>
+        </div>
+        
+        <form method="get" class="d-flex w-100 align-items-center gap-2 justify-content-end">
+            <div class="input-group">
+                <span class="input-group-text">Location</span>
+                <select name="productionLocation" class="form-select" style="min-width: 120px;">
+                    <option value="">All Locations</option>
+                    @if (locations != null)
+                    {
+                        foreach (var loc in locations)
+                        {
+                            <option value="@loc" selected="@(currentLocation == loc ? "selected" : null)">@loc</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="input-group">
+                <span class="input-group-text">Week</span>
+                <input type="number" name="week" class="form-control" value="@ViewData["CurrentWeek"]" min="1" max="53" style="width: 80px;">
+            </div>
+            <div class="input-group">
+                <span class="input-group-text">Year</span>
+                <input type="number" name="year" class="form-control" value="@ViewData["CurrentYear"]" min="2000" max="2100" style="width: 100px;">
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+    </div>
+
+    <div class="table-responsive border rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0 text-center">
+            <thead class="table-light text-secondary">
+                <tr>
+                    <th class="text-start ps-3">Location</th>
+                    <th class="text-start">Product</th>
+                    <th>Monday</th>
+                    <th>Tuesday</th>
+                    <th>Wednesday</th>
+                    <th>Thursday</th>
+                    <th>Friday</th>
+                    <th>Saturday</th>
+                    <th>Sunday</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-start ps-3 text-muted">@item.ProductionLocation</td>
+                            <td class="text-start fw-bold">@item.ProductCode</td>
+                            <td>@item.Monday_Stock</td>
+                            <td>@item.Tuesday_Stock</td>
+                            <td>@item.Wednesday_Stock</td>
+                            <td>@item.Thursday_Stock</td>
+                            <td>@item.Friday_Stock</td>
+                            <td>@item.Saturday_Stock</td>
+                            <td>@item.Sunday_Stock</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            No stock data available for the selected filters.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function() {
+    function getNavEntry() {
+        const entries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+        return (entries && entries.length) ? entries[0] : null;
+    }
+
+    function computeDuration() {
+        const nav = getNavEntry();
+
+        // 1) Best: use navigation entry loadEventEnd (high resolution)
+        if (nav && typeof nav.loadEventEnd === 'number' && nav.loadEventEnd > 0) {
+            // loadEventEnd & startTime are relative to timeOrigin -> difference is in ms
+            return nav.loadEventEnd - (nav.startTime || 0);
+        }
+
+        // 2) Fallback: legacy timing API (may still be available)
+        if (performance.timing && performance.timing.loadEventEnd && performance.timing.navigationStart) {
+            return performance.timing.loadEventEnd - performance.timing.navigationStart;
+        }
+
+        // 3) If we captured start in <head>, use that (most reliable cross-browser)
+        if (typeof window.__pageLoadStart === 'number') {
+            return performance.now() - window.__pageLoadStart;
+        }
+
+        // 4) Last resort: use performance.now() as approximate time since navigation start
+        //    (not perfect if the script executed late, but better than showing 0)
+        return Math.round(performance.now());
+    }
+
+    window.addEventListener('load', function() {
+        try {
+            const duration = Math.round(computeDuration());
+            const label = document.getElementById('loadTimeLabel');
+
+            if (label) {
+                label.textContent = 'Loaded in ' + duration + ' ms';
+            }
+
+            // Debug: buka console untuk melihat kenapa mungkin 0
+            console.log('Load timing debug:', {
+                navigationEntry: getNavEntry(),
+                legacyTiming: performance.timing,
+                capturedStart: window.__pageLoadStart,
+                computedDuration: duration
+            });
+        } catch (err) {
+            console.error('Error computing load time', err);
+        }
+    });
+})();
+</script>
+}

@@ -1,0 +1,200 @@
+@model IEnumerable<ProductionPlan>
+
+@{
+    ViewData["Title"] = "Production Plan";
+}
+
+<div class="container-fluid px-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-light m-0">Production Plan</h2>
+        </div>
+
+         <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form method="get" class="row align-items-center m-0">
+                <div class="col-auto">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light">Week</span>
+                        <input type="number" name="week" class="form-control text-center" value="@ViewData["CurrentWeek"]" min="1" max="53" style="width: 70px;">
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light">Year</span>
+                        <input type="number" name="year" class="form-control text-center" value="@ViewData["CurrentYear"]" min="2000" max="2100" style="width: 90px;">
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-primary shadow-sm px-3">
+                        <i class="bi bi-filter"></i> Filter
+                    </button>
+                </div>
+            </form>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                    <i class="bi bi-upload"></i> Upload
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive border rounded shadow-sm bg-white">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary">
+                <tr>
+                    <th class="ps-3">Product Code</th>
+                    <th>Quantity</th>
+                    <th>Location</th>
+                    <th>Production Date</th>
+                    <th>Notes</th>
+                    <th>Week</th>
+                    <th>Year</th>
+                </tr>
+            </thead>
+            <tbody id="productionTableBody">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-bold text-primary">@item.ProductCode</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    @item.Quantity
+                                </span>
+                            </td>
+                            <td>
+                                <i class="bi bi-geo-alt-fill text-muted small"></i> @item.ProductionLocation
+                            </td>
+                            <td>
+                                <i class="bi bi-calendar-check text-muted small"></i> @item.ProductionDate
+                            </td>
+                            <td>
+                                <span class="text-muted small">@(string.IsNullOrEmpty(item.Notes) ? "-" : item.Notes)</span>
+                            </td>
+                            <td>@item.Week</td>
+                            <td>@item.Year</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-calendar-x d-block mb-2" style="font-size: 2rem;"></i>
+                            No production plans found for this period.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between mt-3 align-items-center">
+        <small class="text-muted">Showing <strong>@(Model?.Count() ?? 0)</strong> entries</small>
+        <nav>
+            <ul class="pagination pagination-sm m-0">
+                <li class="page-item disabled"><a class="page-link" href="#">&laquo;</a></li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadModalLabel">Upload Production Plan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <a asp-action="DownloadTemplate" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-download"></i> Download Template (CSV)
+                    </a>
+                </div>
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="fileInput" class="form-label">Select CSV File</label>
+                        <input class="form-control" type="file" id="fileInput" name="file" accept=".csv" required>
+                    </div>
+                    <div class="progress mb-3 d-none" id="uploadProgressContainer">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" id="uploadProgressBar"></div>
+                    </div>
+                    <div id="uploadStatus" class="form-text"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="btnUpload">Upload</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('btnUpload').addEventListener('click', function () {
+            var fileInput = document.getElementById('fileInput');
+            var file = fileInput.files[0];
+            if (!file) {
+                alert("Please select a file first.");
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append("file", file);
+
+            var xhr = new XMLHttpRequest();
+            var progressBar = document.getElementById('uploadProgressBar');
+            var progressContainer = document.getElementById('uploadProgressContainer');
+            var statusDiv = document.getElementById('uploadStatus');
+
+            // Reset UI
+            progressContainer.classList.remove('d-none');
+            progressBar.style.width = '0%';
+            progressBar.classList.remove('bg-success', 'bg-danger');
+            statusDiv.textContent = "Uploading...";
+            statusDiv.classList.remove('text-success', 'text-danger');
+
+            xhr.open('POST', '/ProductionPlan/Upload', true);
+
+            xhr.upload.onprogress = function (e) {
+                if (e.lengthComputable) {
+                    var percentComplete = (e.loaded / e.total) * 100;
+                    progressBar.style.width = percentComplete + '%';
+                    progressBar.textContent = Math.round(percentComplete) + '%';
+                }
+            };
+
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    progressBar.classList.add('bg-success');
+                    statusDiv.textContent = "Upload successful! Reloading...";
+                    statusDiv.classList.add('text-success');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    progressBar.classList.add('bg-danger');
+                    statusDiv.textContent = "Error: " + xhr.responseText;
+                    statusDiv.classList.add('text-danger');
+                }
+            };
+
+            xhr.onerror = function () {
+                progressBar.classList.add('bg-danger');
+                statusDiv.textContent = "An error occurred during the upload.";
+                statusDiv.classList.add('text-danger');
+            };
+
+            xhr.send(formData);
+        });
+    </script>
+}

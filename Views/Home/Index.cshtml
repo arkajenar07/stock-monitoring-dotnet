@@ -1,0 +1,82 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4 fw-bold text-primary">Welcome to StockMonitoring</h1>
+    <p class="lead text-muted">Efficiently manage your inventory, supply chain, and production plans.</p>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <!-- Inventory Stock Card -->
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0 hover-lift">
+            <div class="card-body text-center">
+                <div class="display-1 text-primary mb-3">
+                    <i class="bi bi-box-seam"></i> 📦
+                </div>
+                <h3 class="card-title">Inventory Stock</h3>
+                <p class="card-text text-muted">Monitor current stock levels, locations, and product details across all warehouses.</p>
+                <a asp-controller="InventoryStock" asp-action="Index" class="btn btn-outline-primary stretched-link">View Inventory</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supply Plan Card -->
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0 hover-lift">
+            <div class="card-body text-center">
+                <div class="display-1 text-success mb-3">
+                    <i class="bi bi-truck"></i> 🚚
+                </div>
+                <h3 class="card-title">Supply Plan</h3>
+                <p class="card-text text-muted">Track incoming supplies, delivery schedules, and manage quantity distribution.</p>
+                <a asp-controller="SupplyPlan" asp-action="Index" class="btn btn-outline-success stretched-link">Manage Supply</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Production Plan Card -->
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0 hover-lift">
+            <div class="card-body text-center">
+                <div class="display-1 text-warning mb-3">
+                    <i class="bi bi-gear-wide-connected"></i> ⚙️
+                </div>
+                <h3 class="card-title">Production Plan</h3>
+                <p class="card-text text-muted">Oversee production schedules, factory assignments, and manufacturing timelines.</p>
+                <a asp-controller="ProductionPlan" asp-action="Index" class="btn btn-outline-warning stretched-link">Plan Production</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5 p-4 bg-light rounded-3">
+    <div class="container-fluid py-3">
+        <h2 class="display-6">Quick Stats</h2>
+        <div class="row text-center mt-3">
+             <div class="col-md-4">
+                 <h4 class="fw-bold">5</h4>
+                 <p class="text-muted">Warehouses</p>
+             </div>
+             <div class="col-md-4">
+                 <h4 class="fw-bold">120+</h4>
+                 <p class="text-muted">Active Products</p>
+             </div>
+             <div class="col-md-4">
+                 <h4 class="fw-bold">98%</h4>
+                 <p class="text-muted">On-Time Delivery</p>
+             </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-lift {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+</style>
